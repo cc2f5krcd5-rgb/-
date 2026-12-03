@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نظام إدارة ومبيعات السوبر ماركت</title>
+  <style>
+    :root {
+      --bg: #070d19;
+      --surface: #0e1729;
+      --surface-2: #14213b;
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --warn: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 18px;
+    }
+
+    .container {
+      max-width: 1050px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 20px;
+      margin-bottom: 18px;
+    }
+
+    .topbar h1 {
+      font-size: 1.3rem;
+      font-weight: 800;
+    }
+
+    .topbar p {
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+
+    .stat-card span {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .stat-card strong {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #93c5fd;
+    }
+
+    .stat-card.profit strong {
+      color: #4ade80;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    @media (min-width: 820px) {
+      .main-grid {
+        grid-template-columns: 1.35fr 0.95fr;
+      }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+
+    .panel h2 {
+      font-size: 1.08rem;
+      margin-bottom: 12px;
+    }
+
+    input, select, button {
+      font-family: inherit;
+      font-size: 0.92rem;
+      border-radius: 10px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    input:focus, select:focus {
+      outline: 2px solid var(--primary);
+      border-color: transparent;
+    }
+
+    .btn {
+      padding: 9px 14px;
+      border: none;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+      background: var(--primary);
+      transition: 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-success {
+      background: var(--success);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.82rem;
+    }
+
+    .search-row {
+      margin-bottom: 12px;
+    }
+
+    .products-list {
+      display: grid;
+      gap: 10px;
+      max-height: 410px;
+      overflow-y: auto;
+    }
+
+    .product-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .product-meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .low-stock {
+      color: var(--warn);
+      font-weight: 700;
+    }
+
+    .out-stock {
+      color: #f87171;
+      font-weight: 700;
+    }
+
+    .cart-items {
+      display: grid;
+      gap: 8px;
+      margin: 12px 0;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+
+    .cart-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.88rem;
+    }
+
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .summary-line {
+      display: flex;
+      justify-content: space-between;
+      margin: 8px 0;
+      font-size: 0.95rem;
+    }
+
+    .add-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .add-form .full {
+      grid-column: 1 / -1;
+    }
+
+    .invoices-box {
+      margin-top: 18px;
+    }
+
+    .invoice-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-top: 10px;
+      font-size: 0.86rem;
+    }
+
+    .msg {
+      margin-top: 10px;
+      font-size: 0.88rem;
+      color: #4ade80;
+      min-height: 20px;
+    }
+
+    @media print {
+      body { background: #fff; color: #000; padding: 0; }
+      .no-print { display: none !important; }
+      .panel, .topbar, .stat-card, .invoice-card {
+        background: #fff;
+        color: #000;
+        border: 1px solid #ccc;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div>
+        <h1 id="storeNameHeading">سوبر ماركت البركة — نظام الكاشير والمخزون</h1>
+        <p>إدارة الفواتير، الأصناف، المخزون، وتقارير المبيعات اليومية</p>
+      </div>
+      <div class="no-print" style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn" onclick="window.print()">طباعة التقرير / الفاتورة</button>
+        <button type="button" class="btn btn-danger" id="resetDemoBtn">إعادة ضبط البيانات</button>
+      </div>
+    </header>
+
+    <section class="stats-grid">
+      <div class="stat-card">
+        <span>إجمالي المبيعات</span>
+        <strong id="totalSalesEl">0 ج.م</strong>
+      </div>
+      <div class="stat-card profit">
+        <span>الربح التقديري</span>
+        <strong id="totalProfitEl">0 ج.م</strong>
+      </div>
+      <div class="stat-card">
+        <span>عدد الفواتير</span>
+        <strong id="invoicesCountEl">0</strong>
+      </div>
+      <div class="stat-card">
+        <span>أصناف منخفضة المخزون</span>
+        <strong id="lowStockCountEl">0</strong>
+      </div>
+    </section>
+
+    <div class="main-grid">
+      <!-- شاشة الأصناف والمخزون -->
+      <section class="panel">
+        <h2>المنتجات والمخزون</h2>
+        <div class="search-row no-print">
+          <input type="text" id="searchInput" placeholder="ابحث باسم المنتج أو الكود..." />
+        </div>
+        <div class="products-list" id="productsList"></div>
+
+        <hr style="border-color: var(--border); margin: 18px 0;" class="no-print" />
+        <h2 class="no-print">إضافة منتج جديد للمخزون</h2>
+        <form id="addProductForm" class="add-form no-print">
+          <input type="text" id="prodName" placeholder="اسم المنتج (مثال: لبن كامل الدسم)" required />
+          <input type="text" id="prodCode" placeholder="كود المنتج (اختياري)" />
+          <input type="number" id="prodCost" placeholder="سعر الشراء" min="0" step="0.5" required />
+          <input type="number" id="prodPrice" placeholder="سعر البيع" min="0" step="0.5" required />
+          <input type="number" id="prodStock" placeholder="الكمية في المخزون" min="0" required class="full" />
+          <button type="submit" class="btn btn-success full">إضافة للمخزون</button>
+        </form>
+      </section>
+
+      <!-- فاتورة البيع الحالية -->
+      <aside class="panel">
+        <h2>فاتورة البيع الحالية</h2>
+        <div class="cart-items" id="cartItems"></div>
+
+        <div class="summary-line no-print">
+          <label for="discountInput" style="margin:0;">خصم على الفاتورة (ج.م)</label>
+          <input type="number" id="discountInput" value="0" min="0" style="width: 120px;" />
+        </div>
+
+        <div class="summary-line">
+          <span>الإجمالي الفرعي:</span>
+          <strong id="subtotalEl">0 ج.م</strong>
+        </div>
+        <div class="summary-line">
+          <span>الصافي المطلوب:</span>
+          <strong id="netTotalEl" style="color:#4ade80; font-size:1.12rem;">0 ج.م</strong>
+        </div>
+
+        <div class="no-print" style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-success" id="checkoutBtn" style="flex:1;">إتمام الفاتورة وخصم المخزون</button>
+          <button type="button" class="btn btn-danger" id="clearCartBtn">تفريغ السلة</button>
+        </div>
+        <div class="msg" id="posMsg"></div>
+      </aside>
+    </div>
+
+    <!-- سجل الفواتير -->
+    <section class="panel invoices-box">
+      <h2>سجل الفواتير الصادرة</h2>
+      <div id="invoicesList"></div>
+    </section>
+  </div>
+
+  <script>
+    const CURRENCY = "ج.م";
+    const STORAGE_KEY = "wahdan_supermarket_pos_v1";
+
+    const defaultProducts = [
+      { id: 1, name: "أرز بسمتي 1 كجم", code: "1001", cost: 48, price: 58, stock: 25 },
+      { id: 2, name: "سكر أبيض 1 كجم", code: "1002", cost: 30, price: 36, stock: 30 },
+      { id: 3, name: "زيت خليط 700 مل", code: "1003", cost: 52, price: 64, stock: 6 },
+      { id: 4, name: "مكرونة 400 جم", code: "1004", cost: 14, price: 19, stock: 40 },
+      { id: 5, name: "شاي 250 جم", code: "1005", cost: 42, price: 52, stock: 4 }
+    ];
+
+    let state = loadState();
+    let cart = [];
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch {}
+      return { products: defaultProducts, invoices: [] };
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function renderStats() {
+      const totalSales = state.invoices.reduce((sum, inv) => sum + inv.total, 0);
+      const totalProfit = state.invoices.reduce((sum, inv) => sum + inv.profit, 0);
+      const lowStockCount = state.products.filter((p) => p.stock <= 5).length;
+
+      document.getElementById("totalSalesEl").textContent = `${totalSales.toLocaleString("en-US")} ${CURRENCY}`;
+      document.getElementById("totalProfitEl").textContent = `${totalProfit.toLocaleString("en-US")} ${CURRENCY}`;
+      document.getElementById("invoicesCountEl").textContent = String(state.invoices.length);
+      document.getElementById("lowStockCountEl").textContent = String(lowStockCount);
+    }
+
+    function renderProducts() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const container = document.getElementById("productsList");
+      const filtered = state.products.filter(
+        (p) => p.name.toLowerCase().includes(q) || String(p.code || "").toLowerCase().includes(q)
+      );
+
+      if (!filtered.length) {
+        container.innerHTML = `<p style="color:var(--muted);">لا توجد منتجات مطابقة.</p>`;
+        return;
+      }
+
+      container.innerHTML = filtered
+        .map((p) => {
+          let stockStatus = `المخزون: ${p.stock}`;
+          if (p.stock === 0) stockStatus = `<span class="out-stock">نفد من المخزون</span>`;
+          else if (p.stock <= 5) stockStatus = `<span class="low-stock">مخزون منخفض (${p.stock})</span>`;
+
+          return `
+            <div class="product-row">
+              <div>
+                <strong>${p.name}</strong> ${p.code ? `<span style="color:var(--muted); font-size:0.8rem;">#${p.code}</span>` : ""}
+                <div class="product-meta">سعر البيع: ${p.price} ${CURRENCY} | ${stockStatus}</div>
+              </div>
+              <div class="no-print" style="display:flex; gap:6px;">
+                <button type="button" class="btn btn-sm" ${p.stock <= 0 ? "disabled" : ""} onclick="addToCart(${p.id})">+ فاتورة</button>
+                <button type="button" class="btn btn-sm btn-success" onclick="restockProduct(${p.id})">+5 مخزون</button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function addToCart(productId) {
+      const prod = state.products.find((p) => p.id === productId);
+      if (!prod || prod.stock <= 0) return;
+
+      const existing = cart.find((item) => item.id === productId);
+      if (existing) {
+        if (existing.qty >= prod.stock) {
+          document.getElementById("posMsg").textContent = "الكمية المطلوبة أكبر من الرصيد المتاح في المخزون.";
+          return;
+        }
+        existing.qty += 1;
+      } else {
+        cart.push({ id: prod.id, name: prod.name, price: prod.price, cost: prod.cost, qty: 1 });
+      }
+      document.getElementById("posMsg").textContent = "";
+      renderCart();
+    }
+
+    function changeCartQty(productId, delta) {
+      const prod = state.products.find((p) => p.id === productId);
+      const item = cart.find((c) => c.id === productId);
+      if (!item) return;
+
+      const nextQty = item.qty + delta;
+      if (nextQty <= 0) {
+        cart = cart.filter((c) => c.id !== productId);
+      } else if (prod && nextQty <= prod.stock) {
+        item.qty = nextQty;
+      }
+      renderCart();
+    }
+
+    function renderCart() {
+      const container = document.getElementById("cartItems");
+      const discount = Math.max(0, Number(document.getElementById("discountInput").value) || 0);
+
+      if (!cart.length) {
+        container.innerHTML = `<p style="color:var(--muted); font-size:0.9rem;">اختر منتجات من القائمة لإضافتها للفاتورة.</p>`;
+        document.getElementById("subtotalEl").textContent = `0 ${CURRENCY}`;
+        document.getElementById("netTotalEl").textContent = `0 ${CURRENCY}`;
+        return;
+      }
+
+      container.innerHTML = cart
+        .map(
+          (item) => `
+          <div class="cart-item">
+            <div>
+              <strong>${item.name}</strong>
+              <div style="font-size:0.78rem; color:var(--muted);">${item.price} ${CURRENCY} × ${item.qty} = ${item.price * item.qty} ${CURRENCY}</div>
+            </div>
+            <div class="qty-controls no-print">
+              <button type="button" class="btn btn-sm" onclick="changeCartQty(${item.id}, 1)">+</button>
+              <button type="button" class="btn btn-sm btn-danger" onclick="changeCartQty(${item.id}, -1)">-</button>
+            </div>
+          </div>
+        `
+        )
+        .join("");
+
+      const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+      const net = Math.max(0, subtotal - discount);
+      document.getElementById("subtotalEl").textContent = `${subtotal.toLocaleString("en-US")} ${CURRENCY}`;
+      document.getElementById("netTotalEl").textContent = `${net.toLocaleString("en-US")} ${CURRENCY}`;
+    }
+
+    function restockProduct(productId) {
+      const prod = state.products.find((p) => p.id === productId);
+      if (!prod) return;
+      prod.stock += 5;
+      saveState();
+      renderProducts();
+      renderStats();
+      document.getElementById("posMsg").textContent = `تمت إضافة 5 وحدات لمخزون «${prod.name}».`;
+    }
+
+    document.getElementById("checkoutBtn").addEventListener("click", () => {
+      if (!cart.length) {
+        document.getElementById("posMsg").textContent = "الفاتورة فارغة، أضف منتجات أولاً.";
+        return;
+      }
+
+      const discount = Math.max(0, Number(document.getElementById("discountInput").value) || 0);
+      let subtotal = 0;
+      let rawProfit = 0;
+
+      cart.forEach((item) => {
+        subtotal += item.price * item.qty;
+        rawProfit += (item.price - item.cost) * item.qty;
+        const prod = state.products.find((p) => p.id === item.id);
+        if (prod) {
+          prod.stock = Math.max(0, prod.stock - item.qty);
+        }
+      });
+
+      const netTotal = Math.max(0, subtotal - discount);
+      const netProfit = rawProfit - discount;
+
+      state.invoices.unshift({
+        id: Date.now(),
+        time: new Date().toLocaleString("ar-EG"),
+        itemsCount: cart.reduce((s, i) => s + i.qty, 0),
+        total: netTotal,
+        profit: netProfit,
+        summary: cart.map((i) => `${i.name} (${i.qty})`).join("، ")
+      });
+
+      cart = [];
+      document.getElementById("discountInput").value = "0";
+      saveState();
+      renderProducts();
+      renderCart();
+      renderInvoices();
+      renderStats();
+      document.getElementById("posMsg").textContent = "تم إصدار الفاتورة وتحديث المخزون بنجاح!";
+    });
+
+    document.getElementById("clearCartBtn").addEventListener("click", () => {
+      cart = [];
+      renderCart();
+    });
+
+    document.getElementById("discountInput").addEventListener("input", renderCart);
+    document.getElementById("searchInput").addEventListener("input", renderProducts);
+
+    document.getElementById("addProductForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("prodName").value.trim();
+      const code = document.getElementById("prodCode").value.trim();
+      const cost = Number(document.getElementById("prodCost").value) || 0;
+      const price = Number(document.getElementById("prodPrice").value) || 0;
+      const stock = Math.max(0, Number(document.getElementById("prodStock").value) || 0);
+
+      if (!name) return;
+
+      state.products.unshift({
+        id: Date.now(),
+        name,
+        code,
+        cost,
+        price,
+        stock
+      });
+
+      saveState();
+      e.target.reset();
+      renderProducts();
+      renderStats();
+      document.getElementById("posMsg").textContent = `تمت إضافة «${name}» إلى المخزون.`;
+    });
+
+    function renderInvoices() {
+      const container = document.getElementById("invoicesList");
+      if (!state.invoices.length) {
+        container.innerHTML = `<p style="color:var(--muted);">لم تصدر فواتير بعد.</p>`;
+        return;
+      }
+
+      container.innerHTML = state.invoices
+        .map(
+          (inv) => `
+          <div class="invoice-card">
+            <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+              <strong>فاتورة #${String(inv.id).slice(-5)} — ${inv.total.toLocaleString("en-US")} ${CURRENCY}</strong>
+              <span style="color:var(--muted);">${inv.time}</span>
+            </div>
+            <div style="color:var(--muted); margin-top:4px;">الأصناف: ${inv.summary}</div>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    document.getElementById("resetDemoBtn").addEventListener("click", () => {
+      state = { products: JSON.parse(JSON.stringify(defaultProducts)), invoices: [] };
+      cart = [];
+      saveState();
+      renderProducts();
+      renderCart();
+      renderInvoices();
+      renderStats();
+      document.getElementById("posMsg").textContent = "تمت إعادة ضبط البيانات الافتراضية.";
+    });
+
+    renderProducts();
+    renderCart();
+    renderInvoices();
+    renderStats();
+  </script>
+</body>
+</html>
